@@ -43,7 +43,7 @@ button:disabled{opacity:.4;cursor:default}
 .list button{text-align:left;font-size:13px;padding:8px 10px;flex-shrink:0}.list small{display:block;opacity:.55;font-weight:400}
 #preview{width:100%;height:min(54vh,420px);background:radial-gradient(ellipse at 50% 60%,#2b3448,#0b0e17 70%);border-radius:14px;border:1px solid var(--l)}
 .panel{background:var(--p);border:1px solid var(--l);border-radius:12px;padding:14px}
-.stat{display:grid;grid-template-columns:92px 1fr 34px;gap:8px;align-items:center;font-size:12px;margin:5px 0}
+.abil{margin:10px 0 4px;padding:9px 10px;border:1px solid #fbbf2455;border-radius:10px;background:#fbbf2410;font-size:12px}.abil small{display:block;opacity:.75;margin:3px 0 6px}.abil span{display:inline-block;margin:2px 4px 0 0;padding:2px 7px;border-radius:99px;background:#a78bfa22;border:1px solid #a78bfa66;font-size:10.5px}.stat{display:grid;grid-template-columns:92px 1fr 34px;gap:8px;align-items:center;font-size:12px;margin:5px 0}
 .bar{height:7px;background:#232a3a;border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--b),#7cffb2);transition:width .4s}
 .sw{width:30px;height:30px;border-radius:50%;padding:0!important;border:2px solid #fff3}.sw.sel{border:3px solid #fff}
 input[type=range]{width:200px;accent-color:var(--a);touch-action:none}
@@ -58,7 +58,7 @@ table{border-collapse:collapse;margin:8px 0;width:min(460px,100%)}td{padding:5px
 .tb{position:absolute;pointer-events:auto;width:74px;height:74px;border-radius:50%;background:rgba(12,16,28,.5);border:2px solid #fff4;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;touch-action:none}
 .tb.on{background:rgba(255,61,46,.65);transform:scale(.94)}
 #tl{left:14px;bottom:26px;font-size:30px}#tr{left:102px;bottom:26px;font-size:30px}
-#tg{right:14px;bottom:30px;width:88px;height:88px}#tbk{right:112px;bottom:18px}#tn{right:22px;bottom:128px;border-color:var(--b)}#td{right:106px;bottom:102px;width:64px;height:64px}
+#tg{right:14px;bottom:30px;width:88px;height:88px}#tbk{right:112px;bottom:18px}#tn{right:22px;bottom:128px;border-color:var(--b)}#td{right:106px;bottom:102px;width:64px;height:64px}#ta{right:182px;bottom:98px;width:62px;height:62px;border-color:#fbbf24;font-size:10px}#ta.rdy{background:rgba(251,191,36,.55);animation:rdy .7s infinite alternate}@keyframes rdy{to{box-shadow:0 0 18px #fbbf24}}
 @media(max-width:760px){.garage{grid-template-columns:1fr}.list{flex-direction:row;max-height:none;overflow-x:auto;touch-action:pan-x}.list button{min-width:150px}#preview{height:230px}.menu{grid-template-columns:1fr}.menu button{padding:10px 14px}#hlap{left:92px}#htime{left:190px;font-size:16px}}
 @media(max-height:500px){h1{font-size:40px;margin:0}h1 b{display:inline;margin-left:10px}.menu{grid-template-columns:1fr 1fr 1fr}.menu button{padding:9px 12px;font-size:14px}#preview{height:200px}}
 #rotate{position:fixed;inset:0;z-index:9;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px;background:#07090f}
@@ -145,7 +145,7 @@ table{border-collapse:collapse;margin:8px 0;width:min(460px,100%)}td{padding:5px
 <canvas id="game"></canvas>
 <div id="rotate"><i></i><h2>Turn your phone sideways</h2><p>Street Overdrive plays in landscape.<br>If nothing happens, switch on auto-rotate.</p><button id="golandscape">Go full screen landscape</button></div>
 <div id="hud"><div class="hb" id="hpos"></div><div class="hb" id="hlap"></div><div class="hb" id="htime"></div><button id="pause">❚❚</button><button id="camBtn">🎥 View</button><div id="net"><span id="netb"></span><div id="emo"></div></div><div id="feed"></div><div id="msg"></div></div>
-<div id="touch"><div class="tb" id="tl">◀</div><div class="tb" id="tr">▶</div><div class="tb" id="tg">GAS</div><div class="tb" id="tbk">BRAKE</div><div class="tb" id="tn">NITRO</div><div class="tb" id="td">DRIFT</div></div>
+<div id="touch"><div class="tb" id="tl">◀</div><div class="tb" id="tr">▶</div><div class="tb" id="tg">GAS</div><div class="tb" id="tbk">BRAKE</div><div class="tb" id="tn">NITRO</div><div class="tb" id="td">DRIFT</div><div class="tb" id="ta">ABILITY</div></div>
 <div id="ui"></div>
 <script>
 "use strict";
@@ -229,6 +229,18 @@ const DEF={coins:1500,xp:0,owned:['kite','v4r'],car:'kite',bike:'v4r',f1:'gp1',f
 let S=JSON.parse(JSON.stringify(DEF));
 try{const d=JSON.parse(localStorage.getItem(KEY));if(d)S=Object.assign(S,d,{set:Object.assign(S.set,d.set)})}catch(e){}
 const kind=c=>c.bike?'moto':c.f1?'f1':'car';
+/* ===== SPECIAL ABILITIES (SS STUDIOS v20) ===== */
+const ABIL={
+ sport:{n:'TURBO SURGE',ic:'⚡',dur:3.2,d:'Burst of acceleration and +10% top speed. Drifting charges it 2x faster.'},
+ suv:{n:'TERRAIN LOCK',ic:'🛡',dur:4,d:'No off-road slowdown, +25% grip and crash-proof momentum.'},
+ f1:{n:'DRS WING',ic:'🏁',dur:4,d:'Rear wing opens: +14% top speed on straights. Downforce adds grip at speed.'},
+ moto:{n:'LEAN MASTER',ic:'🏍',dur:3,d:'Razor-sharp turn-in, +30% steering and +6% speed. Nitro recharges faster.'}};
+const abilKey=c=>c.bike?'moto':c.f1?'f1':c.orv?'suv':'sport';
+const PERK={spd:['Top-End','+3% top speed'],lnch:['Launch Control','+8% acceleration'],drf:['Drift King','Drifting charges nitro & ability 1.6x'],brk:['Brake Bite','+15% braking power']};
+const perkCache={};
+function perksOf(c){if(perkCache[c.id])return perkCache[c.id];const g=x=>kind(x)+(x.orv||0),grp=CARS.filter(x=>g(x)===g(c)),st=[['spd','top'],['lnch','acc'],['drf','han'],['brk','brk']];
+ const pr=st.map(([k,f],i)=>{const below=grp.filter(x=>x[f]<c[f]).length,same=grp.filter(x=>x[f]===c[f]).length;return[k,(below+same*.5)/grp.length-i*.001]}).sort((a,b)=>b[1]-a[1]);
+ return perkCache[c.id]=pr.slice(0,2).map(x=>x[0])}
 try{const c0=CARS.find(c=>c.id===S.car);if(c0&&c0.f1){S.f1=S.car;S.car='kite'}if(!S.f1w)S.f1w={};if(!S.ow)S.ow={}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const car=id=>CARS.find(c=>c.id===id),trackDef=id=>TRACKS.find(t=>t.id===id);
@@ -481,25 +493,30 @@ function drawProp(o,night){const t=o.t;if(o.w)return drawBox(o,night);const[dx,d
 let race=null,paused=false;
 const NAMES=['Vega','Rook','Juno','Blaze','Kade','Mira','Dax','Nova','Zed','Iris'];
 function makeEntity(id,custom,name,isPlayer){const spec=car(id),u=custom,st=statsOf(id,u);
- return{spec,name,isPlayer,paint:u.paint,rim:u.rim,wing:u.wing,x:0,y:0,a:0,vx:0,vy:0,steer:0,spin:0,lean:0,idx:0,prog:0,nitro:1,boost:false,skid:0,lat:0,finished:0,lapStart:0,lapsDone:0,best:0,hit:0,
- vmax:st.top/0.3,accel:240+st.acc*3.6,turn:1.7+st.han*.013,grip:4.2+st.han*.045,brake:600+st.brk*8,nitroPow:230+st.nit*3,nitroDur:1.6+st.nit*.018,mass:spec.bike?.35:1,
+ return{spec,name,isPlayer,paint:u.paint,rim:u.rim,wing:u.wing,x:0,y:0,a:0,vx:0,vy:0,steer:0,spin:0,lean:0,idx:0,prog:0,nitro:1,ab:.5,abT:0,abOn:false,boost:false,skid:0,lat:0,finished:0,lapStart:0,lapsDone:0,best:0,hit:0,
+ vmax:st.top/0.3,accel:240+st.acc*3.6,turn:1.7+st.han*.013,grip:4.2+st.han*.045,brake:600+st.brk*8,nitroPow:230+st.nit*3,nitroDur:1.6+st.nit*.018,mass:spec.bike?.35:1,perks:perksOf(spec),
  ai:{lane:0,want:0,timer:0,skill:1,phase:Math.random()*9,stuck:0}}}
 function place(e,T,idx,lat){const p=T.pts[(idx+T.N)%T.N];e.x=p.x+p.nx*lat;e.y=p.y+p.ny*lat;e.a=p.a;e.idx=(idx+T.N)%T.N;e.vx=e.vy=0}
 function updateIdx(e,T){let best=e.idx,bd=1e18;for(let k=T.open?-30:-8;k<=(T.open?50:12);k++){const i=(e.idx+k+T.N)%T.N,p=T.pts[i],d=(p.x-e.x)**2+(p.y-e.y)**2;if(d<bd){bd=d;best=i}}
  let diff=best-e.idx;if(diff>T.N/2)diff-=T.N;if(diff<-T.N/2)diff+=T.N;e.idx=best;e.prog+=diff;const p=T.pts[best];e.lat=(e.x-p.x)*p.nx+(e.y-p.y)*p.ny}
 function stepVehicle(e,inp,dt,R){const T=R.T,c=Math.cos(e.a),s=Math.sin(e.a);let vf=e.vx*c+e.vy*s,vl=-e.vx*s+e.vy*c;
- const wg=WEATHER[R.weather].grip,offT=Math.abs(e.lat)>T.half+8,off=offT&&!T.open,grip=wg*(off?(e.spec.orv?.88:.7):1),bike=e.spec.bike;
+ const wg=WEATHER[R.weather].grip,offT=Math.abs(e.lat)>T.half+8,off=offT&&!T.open,grip=wg*(off&&!(e.abOn&&e.spec.orv)?(e.spec.orv?.88:.7):1)*(e.abOn&&e.spec.orv?1.25:1)*(e.spec.f1?1+.16*clamp(Math.hypot(e.vx,e.vy)/e.vmax,0,1):1),bike=e.spec.bike;
  const sens=S.set.sens,tgt=e.isPlayer?inp.steer*(.55+.45*sens):inp.steer;
  e.steer=lerp(e.steer,tgt,1-Math.exp(-dt*(!inp.steer?12:e.isPlayer?2+6*sens:8)));
+ const ak=abilKey(e.spec),pk=e.perks,drfM=pk.includes('drf')?1.6:1;
+ if(e.abT>0){e.abT-=dt;if(e.abT<=0){e.abT=0;e.abOn=false}}
+ else{e.abOn=false;e.ab=Math.min(1,e.ab+dt/(ak==='moto'?20:24));if(inp.ab&&e.ab>=1&&vf>60){e.ab=0;e.abT=ABIL[ak].dur;e.abOn=true;e.abFx=1;if(e.isPlayer&&S.set.vib&&navigator.vibrate)try{navigator.vibrate(40)}catch(_){}}}
+ const AB=e.abOn;
  e.boost=inp.nitro&&e.nitro>.02&&inp.gas>0&&vf>50;
- if(e.boost)e.nitro=Math.max(0,e.nitro-dt/e.nitroDur);else e.nitro=Math.min(1,e.nitro+dt*.035);
- const vmax=e.vmax*(e.boost?1.18:1)*(off?(e.spec.orv?.86:.68):1);
- if(inp.gas&&vf>-20){const r=clamp(vf/vmax,0,1);vf+=(e.accel*(1-r*r*r)*inp.gas+(e.boost?e.nitroPow:0)*(1-r*r))*dt*(.75+.25*grip)}
- if(inp.brake){if(vf>12)vf=Math.max(0,vf-e.brake*grip*dt);else vf=Math.max(-220,vf-260*dt)}
+ if(e.boost)e.nitro=Math.max(0,e.nitro-dt/e.nitroDur);else e.nitro=Math.min(1,e.nitro+dt*(ak==='moto'?(AB?.09:.06):.035));
+ const offK=AB&&ak==='suv'?1:(ak==='suv'&&!e.spec.orv?1:0);
+ const vmax=e.vmax*(pk.includes('spd')?1.03:1)*(e.boost?1.18:1)*(AB?({sport:1.1,f1:1.14,moto:1.06,suv:1})[ak]:1)*((off&&!(AB&&ak==='suv'))?(e.spec.orv?.86:.68):1);
+ if(inp.gas&&vf>-20){const r=clamp(vf/vmax,0,1);vf+=(e.accel*(pk.includes('lnch')?1.08:1)*(AB&&(ak==='sport'||ak==='moto')?1.4:1)*(1-r*r*r)*inp.gas+(e.boost?e.nitroPow:0)*(1-r*r))*dt*(.75+.25*grip)}
+ if(inp.brake){if(vf>12)vf=Math.max(0,vf-e.brake*(pk.includes('brk')?1.15:1)*grip*dt);else vf=Math.max(-220,vf-260*dt)}
  if(vf>vmax)vf-=(vf-vmax)*dt*1.6;
  vf-=vf*(inp.gas?.02:.22)*dt;if(inp.hand)vf-=Math.sign(vf)*Math.min(Math.abs(vf),190*dt);
  const sp=Math.abs(vf),ratio=clamp(sp/e.vmax,0,1.2);
- let yaw=e.steer*e.turn*clamp(sp/150,0,1)/(1+ratio*(bike?.75:.85))*(vf<0?-1:1)*(.7+.3*grip);
+ let yaw=e.steer*e.turn*(e.abOn&&bike?1.3:1)*(e.abOn&&e.spec.f1?.92:1)*clamp(sp/150,0,1)/(1+ratio*(bike?.75:.85))*(vf<0?-1:1)*(.7+.3*grip);
  if(inp.hand&&sp>150)yaw*=1.45;
  e.a=wrapA(e.a+yaw*dt);
  /* keep world velocity, then re-project on the new heading so momentum creates slip */
@@ -508,7 +525,8 @@ function stepVehicle(e,inp,dt,R){const T=R.T,c=Math.cos(e.a),s=Math.sin(e.a);let
  const g=e.grip*grip*(sliding?(bike?.6:.28):1)*(wg<.8?.65:1);
  vl*=Math.exp(-g*dt);
  e.skid=clamp((Math.abs(vl)-55)/220,0,1);if(inp.brake&&sp>350)e.skid=Math.max(e.skid,.35);
- if(e.skid>.25&&!bike)e.nitro=Math.min(1,e.nitro+dt*.14*e.skid);
+ if(e.skid>.25&&!bike){e.nitro=Math.min(1,e.nitro+dt*.14*drfM*e.skid);if(ak==='sport'&&!e.abOn)e.ab=Math.min(1,e.ab+dt*.045*drfM*e.skid)}
+ if(e.skid>.25&&bike&&drfM>1)e.nitro=Math.min(1,e.nitro+dt*.05*e.skid);
  e.vx=c2*vf-s2*vl;e.vy=s2*vf+c2*vl;e.x+=e.vx*dt;e.y+=e.vy*dt;e.spin+=vf*dt*.2;
  e.lean=lerp(e.lean,bike?clamp(e.steer*sp/500,-1,1):0,1-Math.exp(-dt*7));
  updateIdx(e,T);
@@ -561,7 +579,7 @@ function aiInput(e,dt,R){const T=R.T,ai=e.ai,sp=Math.hypot(e.vx,e.vy),at=d=>T.pt
  for(let d=2;d<34;d+=2){const kk=Math.abs(at(d).k);if(kk>1e-4){const corner=Math.sqrt(latA/kk),allow=Math.sqrt(corner*corner+2*e.brake*.45*d*T.STEP);limit=Math.min(limit,allow)}}
  if(gap>40)limit*=[.88,.94,.98][R.diff];else if(gap<-40)limit*=[1,1.04,1.07][R.diff];
  if(sp<60&&R.time>3)ai.stuck+=dt;else ai.stuck=0;if(ai.stuck>2.5){place(e,T,e.idx,0);ai.stuck=0}
- return{steer:clamp(err*3,-1,1),gas:sp<limit?1:0,brake:sp>limit+60?1:0,hand:false,nitro:Math.abs(k)<.0001&&Math.abs(err)<.08&&e.nitro>.5&&R.diff>0}}
+ return{steer:clamp(err*3,-1,1),gas:sp<limit?1:0,brake:sp>limit+60?1:0,hand:false,nitro:Math.abs(k)<.0001&&Math.abs(err)<.08&&e.nitro>.5&&R.diff>0,ab:Math.abs(k)<.0001&&Math.abs(err)<.08&&e.ab>=1&&R.diff>0}}
 
 /* ===== RACE SETUP ===== */
 function startRace(cfg){AU.init();
@@ -622,6 +640,7 @@ const drops=Array.from({length:220},()=>[Math.random(),Math.random(),.6+Math.ran
 function glow(g,x,y,r,col,a){const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(${col},${a})`);gr.addColorStop(1,`rgba(${col},0)`);g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,TAU);g.fill()}
 function drawEntity(e){const[ux,uy]=lift(e.x,e.y,1),m=Math.hypot(ux,uy),c=Math.cos(-e.a),s=Math.sin(-e.a);
  cx.save();cx.translate(e.x,e.y);cx.rotate(e.a);if(e.spec.bike){glow(cx,0,0,75,'190,215,255',.28);cx.scale(1.4,1.4)}drawVehicle(cx,e,(ux*c-uy*s)/m,(ux*s+uy*c)/m);
+ if(e.abOn){const L=e.spec.shape[0]/2,W2=e.spec.shape[1]/2+6;cx.globalCompositeOperation='lighter';cx.strokeStyle='rgba(251,191,36,.55)';cx.lineWidth=3;cx.beginPath();cx.ellipse(0,0,L+8,W2+4,0,0,TAU);cx.stroke();cx.globalCompositeOperation='source-over'}
  if(e.boost){const L=e.spec.shape[0]/2;cx.globalCompositeOperation='lighter';for(const y of e.spec.bike?[4]:[-10,10]){const len=30+Math.random()*30;cx.fillStyle='rgba(60,160,255,.8)';poly(cx,[[-L+2,y-4],[-L-len,y],[-L+2,y+4]]);cx.fill();cx.fillStyle='#fff';poly(cx,[[-L+2,y-2],[-L-len*.45,y],[-L+2,y+2]]);cx.fill()}}
  cx.restore()}
 function drawObstacle(o){if(o.dead&&o.type!=='oil')return;cx.save();cx.translate(o.x,o.y);
@@ -672,6 +691,9 @@ function hud(R){const p=R.player,T=R.T,kmh=Math.round(Math.hypot(p.vx,p.vy)*.3),
  const arc=(rr,a,b,col,w)=>{if(cab)return;cx.strokeStyle=col;cx.lineWidth=w;cx.beginPath();cx.arc(x,y,rr,a,b);cx.stroke()};
  const a0=Math.PI*.75,span=Math.PI*1.5;arc(r-7,a0,a0+span,'#242b3b',7);arc(r-7,a0,a0+span*clamp(kmh/420,0,1),kmh>300?'#ff3d2e':'#f4f6fa',7);
  arc(r-17,a0,a0+span,'#18202e',5);arc(r-17,a0,a0+span*p.nitro,'#22d3ee',5);
+ {const ak=abilKey(p.spec),f=p.abOn?p.abT/ABIL[ak].dur:p.ab;arc(r-26,a0,a0+span,'#1d1a0e',4);arc(r-26,a0,a0+span*f,p.abOn?'#fff':p.ab>=1?'#fbbf24':'#a07a16',4);
+  if(!cab&&!small){cx.fillStyle=p.abOn?'#fff':p.ab>=1?'#fbbf24':'#7c6a2a';cx.font=`800 ${r*.13}px system-ui`;cx.textAlign='center';cx.fillText(p.abOn?ABIL[ak].n:p.ab>=1?(R.touch?'ABILITY READY':'[Q] '+ABIL[ak].n):Math.round(p.ab*100)+'%',x,y+r*.86)}
+  if(R.touch){const b=$('ta');if(b)b.classList.toggle('rdy',p.ab>=1&&!p.abOn)}}
  cx.textAlign='center';if(!cab){cx.fillStyle='#fff';cx.font=`italic 900 ${r*.5}px system-ui`;cx.fillText(kmh,x,y+r*.12);cx.font=`700 ${r*.15}px system-ui`;cx.fillStyle='#9aa5b8';cx.fillText('KM/H',x,y+r*.36);cx.fillStyle='#22d3ee';cx.fillText('NITRO',x,y+r*.68)}
  /* minimap */
  const mw=small?86:140,sc=mw/Math.max(T.maxx-T.minx,T.maxy-T.miny),ox=W-mw-16,oy=58;
@@ -906,7 +928,7 @@ const input={keys:{},touch:{},drag:null,
   if(this.drag!==null)steer=this.drag;
   const brake=any('ArrowDown','KeyS')||t.tbk?1:0;
   const gas=any('ArrowUp','KeyW')||t.tg||(S.set.auto&&!brake&&race&&race.touch)?1:0;
-  return{steer,gas:gas||(t.tn?1:0),brake,hand:!!(k.Space||t.td),nitro:!!(any('ShiftLeft','ShiftRight')||t.tn)}}};
+  return{steer,gas:gas||(t.tn?1:0),brake,hand:!!(k.Space||t.td),nitro:!!(any('ShiftLeft','ShiftRight')||t.tn),ab:!!(any('KeyQ','KeyE')||t.ta)}}};
 addEventListener('keydown',e=>{if(!race||/INPUT|TEXTAREA/.test(e.target.tagName))return;input.keys[e.code]=true;if(e.code==='Escape'||e.code==='KeyP')togglePause();if(/Arrow|Space/.test(e.code))e.preventDefault()});
 addEventListener('keyup',e=>{input.keys[e.code]=false});
 document.querySelectorAll('.tb').forEach(b=>{const on=e=>{e.preventDefault();AU.init();input.touch[b.id]=true;b.classList.add('on')},off=()=>{input.touch[b.id]=false;b.classList.remove('on')};
@@ -931,7 +953,7 @@ let aboutBack='main';
 function about(){el(head('About / Credits',aboutBack)+`<div class="about">${SSLOGO}<h3>SS STUDIOS</h3><div class="tg">DREAM • DEVELOP • PLAY</div>
  <div class="cr"><b>CREATED &amp; DEVELOPED BY</b><span style="font-size:18px;font-weight:800;letter-spacing:.12em">SS STUDIOS</span></div>
  <p>STREET OVERDRIVE — A GAME BY SS STUDIOS</p>
- <p style="font-size:11px;opacity:.5">Version 19 · All vehicles, brands and tracks in the game are original and fictional.<br>© 2026 SS STUDIOS. All rights reserved.</p>
+ <p style="font-size:11px;opacity:.5">Version 20 · All vehicles, brands and tracks in the game are original and fictional.<br>© 2026 SS STUDIOS. All rights reserved.</p>
  <div class="row" style="justify-content:center"><button data-a="intro">▶ Replay intro</button></div></div>`)}
 const SPLASH_HTML=document.getElementById('splash')?document.getElementById('splash').outerHTML:'';
 function runIntro(){const sp=document.getElementById('splash');if(!sp)return;const t0=performance.now(),stages=['Warming up engines…','Laying down tracks…','Polishing the paint…','Tuning suspension…','Ready to race!'];let phase=1,fin=false;
@@ -946,7 +968,7 @@ function dailyHTML(){const i=dailyInfo();return i.claimed?`<div class="daily don
 const head=(title,back)=>`<div class="top"><div class="row"><button data-a="${back||'main'}">← Back</button><h2>${title}</h2></div><div class="wallet"><i>◆ ${S.coins.toLocaleString()}</i> &nbsp; LVL ${level()} · ${S.xp} XP</div></div>`;
 const opts=(label,key,list,cur)=>`<div class="row"><label>${label}</label>${list.map(([v,n,dis])=>`<button data-a="opt" data-k="${key}" data-v="${v}" class="${String(cur)===String(v)?'sel':''}" ${dis?'disabled':''}>${n}</button>`).join('')}</div>`;
 function show(name){screen=name;demoOn=true;
- if(name==='main'){el(`<div class="top"><span></span><div class="wallet"><i>◆ ${S.coins.toLocaleString()}</i> &nbsp; LVL ${level()}</div></div><h1>STREET<b>OVERDRIVE</b></h1><small style="opacity:.65">Version 19 · 3D race cars ${g3Init()?'ON':'not supported on this browser'}</small>${dailyHTML()}<div class="menu">
+ if(name==='main'){el(`<div class="top"><span></span><div class="wallet"><i>◆ ${S.coins.toLocaleString()}</i> &nbsp; LVL ${level()}</div></div><h1>STREET<b>OVERDRIVE</b></h1><small style="opacity:.65">Version 20 · 3D race cars ${g3Init()?'ON':'not supported on this browser'}</small>${dailyHTML()}<div class="menu">
   ${[['quick','Quick Race','Pick a car and track'],['career','Career',`Event ${Math.min(S.career+1,CAREER.length)} of ${CAREER.length}`],['time','Time Trial','Beat your ghost'],['survival','Survival',`Best score ${S.surv}`],['moto','Motorcycle Mode','Superbike racing'],['f1','F1 Grand Prix','Formula 1 cars only'],['open','Open World','No walls · off-road 4x4'],['online','Online Multiplayer','Race friends on their phones'],['garage','Garage','Cars, paint, upgrades'],['ach','Achievements',`${Object.keys(S.ach).length}/${ACH.length} earned`],['settings','Settings','Sound and controls']].map(m=>`<button data-a="${m[0]}">${m[1]}<small>${m[2]}</small></button>`).join('')}</div>${sigHTML(false)}`)}
  else if(name==='about')about();
  else if(name==='online')mpScreen();
@@ -966,13 +988,14 @@ function show(name){screen=name;demoOn=true;
 function settings(){const s=S.set,sl=(k,n)=>`<div class="row"><label>${n}</label><input type="range" min="0" max="1" step="0.05" value="${s[k]}" data-s="${k}"></div>`;
  el(head('Settings',race?'resume-menu':'main')+opts('Camera','view',[['chase','Behind car'],['inside','Inside car'],['top','Top view']],s.view)+`<div class="row"><label>Steering feel</label><input type="range" min="0" max="1" step="0.05" value="${s.sens}" data-s="sens"><small>calm ↔ sharp</small></div>`+sl('master','Master')+sl('music','Music')+sl('sfx','Effects')+
  opts('Touch pad','touch',[['auto','Auto'],['on','On'],['off','Off']],s.touch)+opts('Steering','steer',[[false,'Buttons'],[true,'Drag (left side)']],s.steer)+opts('Auto gas','auto',[[false,'Off'],[true,'On']],s.auto)+opts('Vibration','vib',[[true,'On'],[false,'Off']],s.vib!==false)+opts('Graphics','quality',[['high','High'],['low','Performance']],s.quality)+
- `<p style="opacity:.65;font-size:13px;margin:10px 0">Keys: arrows / WASD to drive · Space handbrake · Shift nitro · C camera view · P or Esc pause.</p><div class="row"><button data-a="about">About / Credits</button></div><div class="row"><button data-a="reset">Reset all progress</button></div>${sigHTML(true)}`)}
+ `<p style="opacity:.65;font-size:13px;margin:10px 0">Keys: arrows / WASD to drive · Space handbrake · Shift nitro · Q special ability · C camera view · P or Esc pause.</p><div class="row"><button data-a="about">About / Credits</button></div><div class="row"><button data-a="reset">Reset all progress</button></div>${sigHTML(true)}`)}
 function garage(){const c=car(sel.car),own=S.owned.includes(c.id),u=cust(c.id),st=statsOf(c.id);
  const bars=[['Top Speed',(st.top-200)/180*100,st.top],['Acceleration',st.acc,st.acc],['Handling',st.han,st.han],['Braking',st.brk,st.brk],['Nitro',st.nit,st.nit]];
  const buy=(k,v,name,have,cur,cost)=>`<button data-a="cos" data-k="${k}" data-v="${v}" data-c="${cost}" class="${cur?'sel':''}">${name}${have?'':` ◆${cost}`}</button>`;
  el(head('Garage')+`<div class="garage"><div class="list">${CARS.map(x=>`<button data-a="pick" data-v="${x.id}" class="${x.id===c.id?'sel':''}">${x.name}<small>${S.owned.includes(x.id)?'Owned':'◆ '+x.price.toLocaleString()} · ${x.cls}</small></button>`).join('')}</div>
  <div><canvas id="preview"></canvas><h2 style="margin:8px 0">${c.name}</h2><div class="row">${own?`<button class="go" data-a="use">${(c.bike?S.bike:c.f1?S.f1:S.car)===c.id?'✔ Selected':'Select'}</button>`:`<button class="go" data-a="buycar" ${S.coins<c.price?'disabled':''}>Buy ◆ ${c.price.toLocaleString()}</button>`}</div></div>
  <div class="panel">${bars.map(b=>`<div class="stat"><span>${b[0]}</span><div class="bar"><i style="width:${clamp(b[1],4,100)}%"></i></div><b>${b[2]}</b></div>`).join('')}
+ ${(()=>{const A=ABIL[abilKey(c)];return `<div class="abil"><b>${A.ic} ${A.n}</b><small>${A.d}</small><div>${perksOf(c).map(k=>`<span title="${PERK[k][1]}">${PERK[k][0]} · ${PERK[k][1]}</span>`).join('')}</div></div>`})()}
  ${own?`<div class="row" style="margin-top:12px"><label>Paint ◆200</label></div><div class="row">${PAINTS.concat(PAINTS.includes(c.color)?[]:[c.color]).map(p=>`<button class="sw ${u.paint===p?'sel':''}" style="background:${p}" data-a="cos" data-k="paint" data-v="${p}" data-c="200" aria-label="paint ${p}"></button>`).join('')}</div>
  <div class="row"><label>Rims</label>${RIMS.map((n,i)=>buy('rim',i,n,u.rims.includes(i),u.rim===i,400)).join('')}</div>
  ${c.bike||c.f1?'':`<div class="row"><label>Spoiler</label>${Object.entries(WINGS).map(([k,n])=>buy('wing',k,n,u.wings.includes(k)||k==='none',u.wing===k,500)).join('')}</div>`}
@@ -1712,7 +1735,7 @@ $('golandscape').onclick=goLandscape;
 addEventListener('click',e=>{if(matchMedia('(pointer:coarse)').matches&&e.target.closest('[data-a=start],[data-a=event],[data-a=restart]'))goLandscape()},true);
 portraitTouch.addEventListener('change',e=>{if(e.matches&&race&&!paused)togglePause();resize()});
 resize();show('main');requestAnimationFrame(frame);runIntro();
-window.SO={get race(){return race},get save(){return S},show,startRace,finishRace,aiInput,update,CARS,TRACKS};
+window.SO={get race(){return race},get save(){return S},show,startRace,finishRace,aiInput,update,CARS,TRACKS,perks:perksOf};
 </script>
 </body>
 </html>
