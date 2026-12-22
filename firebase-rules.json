@@ -1,0 +1,15 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "so": {
+      "$room": {
+        ".read": true,
+        "$peer": {
+          ".write": true,
+          ".validate": "$room.matches(/^[0-9]{4}$/) && $peer.matches(/^[a-z0-9]{1,12}$/) && newData.hasChildren()"
+        }
+      }
+    }
+  }
+}
