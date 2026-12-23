@@ -1735,6 +1735,7 @@ $('golandscape').onclick=goLandscape;
 addEventListener('click',e=>{if(matchMedia('(pointer:coarse)').matches&&e.target.closest('[data-a=start],[data-a=event],[data-a=restart]'))goLandscape()},true);
 portraitTouch.addEventListener('change',e=>{if(e.matches&&race&&!paused)togglePause();resize()});
 resize();show('main');requestAnimationFrame(frame);runIntro();
+if(/^https?:/.test(location.protocol)){try{const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.appendChild(l);if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}catch(_){}}
 window.SO={get race(){return race},get save(){return S},show,startRace,finishRace,aiInput,update,CARS,TRACKS,perks:perksOf};
 </script>
 </body>
