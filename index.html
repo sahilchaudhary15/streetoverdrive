@@ -257,7 +257,8 @@ init(){if(this.ctx){if(this.ctx.state==='suspended')this.ctx.resume();return}
  const f=x.createBiquadFilter();f.type='lowpass';f.frequency.value=900;this.eFilter=f;this.eGain=x.createGain();this.eGain.gain.value=0;f.connect(this.eGain);this.eGain.connect(this.sfx);
  this.osc=[['sawtooth',1],['square',.5],['sawtooth',2.01]].map(([t,m])=>{const o=x.createOscillator(),g=x.createGain();o.type=t;g.gain.value=m===2.01?.25:.5;o.connect(g);g.connect(f);o.start();return{o,m}});
  const loop=(type,freq,q)=>{const s=x.createBufferSource();s.buffer=b;s.loop=true;const fl=x.createBiquadFilter();fl.type=type;fl.frequency.value=freq;fl.Q.value=q;const g=x.createGain();g.gain.value=0;s.connect(fl);fl.connect(g);g.connect(this.sfx);s.start();return g};
- this.screech=loop('bandpass',1900,7);this.nitro=loop('highpass',2500,1);this.brake=loop('bandpass',3800,12);this.wind=loop('lowpass',500,1);this.rain=loop('highpass',5000,.5);
+ this.screech=loop('bandpass',1900,7);{const ns=x.createBufferSource();ns.buffer=b;ns.loop=true;const nf=x.createBiquadFilter();nf.type='bandpass';nf.frequency.value=900;nf.Q.value=1.3;const ng=x.createGain();ng.gain.value=0;ns.connect(nf);nf.connect(ng);ng.connect(this.sfx);ns.start();this.nitro=ng;this.nFil=nf;
+  const wo=x.createOscillator(),wg=x.createGain();wo.type='sine';wo.frequency.value=900;wg.gain.value=0;wo.connect(wg);wg.connect(this.sfx);wo.start();this.nWhine=wo;this.nWg=wg}this.brake=loop('bandpass',3800,12);this.wind=loop('lowpass',500,1);this.rain=loop('highpass',5000,.5);
  this.volumes();this.step=0;this.next=x.currentTime;setInterval(()=>this.music(),60)},
 volumes(){if(!this.ctx)return;this.master.gain.value=S.set.master;this.mus.gain.value=S.set.music*.5;this.sfx.gain.value=S.set.sfx},
 tone(freq,t,dur,type,vol,out){const x=this.ctx,o=x.createOscillator(),g=x.createGain();o.type=type;o.frequency.setValueAtTime(freq,t);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(out);o.start(t);o.stop(t+dur);return o},
@@ -271,7 +272,8 @@ music(){const x=this.ctx;if(x.state!=='running')return;if(this.next<x.currentTim
 engine(sp,thr,skid,nit,brk,bike,rain,on){if(!this.ctx)return;const t=this.ctx.currentTime,set=(p,v)=>p.setTargetAtTime(v,t,.05);
  const g=Math.min(5,Math.floor(sp*6)),rpm=on?(.3+.7*clamp(sp*6-g,0,1)*(g?1:1.1)):.3;const base=(bike?85:45)+rpm*(bike?190:105)+g*7;
  this.osc.forEach(o=>set(o.o.frequency,base*o.m));set(this.eFilter.frequency,450+rpm*1500+thr*900);set(this.eGain.gain,on?.09+thr*.1:0);
- set(this.screech.gain,on?skid*.22:0);set(this.nitro.gain,on&&nit?.22:0);set(this.brake.gain,on&&brk&&sp>.25?.07:0);set(this.wind.gain,on?sp*sp*.28:0);set(this.rain.gain,on&&rain?.07:0)},
+ set(this.screech.gain,on?skid*.22:0);const nOn=!!(on&&nit);if(nOn&&!this.nOn){this.noise(t,.55,5000,.55,this.sfx);const o=this.tone(110,t,.4,'sawtooth',.3,this.sfx);o.frequency.exponentialRampToValueAtTime(520,t+.35);const o2=this.tone(500,t,.5,'sine',.12,this.sfx);o2.frequency.exponentialRampToValueAtTime(1900,t+.45)}else if(!nOn&&this.nOn){this.noise(t,.3,7000,.28,this.sfx);const o=this.tone(1700,t,.25,'sine',.07,this.sfx);o.frequency.exponentialRampToValueAtTime(300,t+.22)}this.nOn=nOn;
+ set(this.nitro.gain,nOn?.3:0);set(this.nFil.frequency,500+sp*1700);set(this.nWhine.frequency,800+sp*2000+Math.sin(t*38)*40);set(this.nWg.gain,nOn?.04:0);set(this.brake.gain,on&&brk&&sp>.25?.07:0);set(this.wind.gain,on?sp*sp*.28:0);set(this.rain.gain,on&&rain?.07:0)},
 crash(p){if(!this.ctx)return;const t=this.ctx.currentTime;this.noise(t,.35,900+p*1500,clamp(p,0,1)*.9,this.sfx);this.tone(70,t,.25,'square',clamp(p,0,1)*.3,this.sfx)},
 beep(f,d){if(this.ctx)this.tone(f,this.ctx.currentTime,d||.15,'square',.15,this.sfx)}};
 
@@ -1437,7 +1439,7 @@ function viewProj(eye,tgt,asp,fov){const sub=(a,b)=>a.map((v,i)=>v-b[i]),nz=a=>{
  const tx=-dot3(x,eye),ty=-dot3(y,eye),tz=-dot3(z,eye);
  return new Float32Array([f/asp*x[0],f*y[0],A*z[0],-z[0], f/asp*x[1],f*y[1],A*z[1],-z[1], f/asp*x[2],f*y[2],A*z[2],-z[2], f/asp*tx,f*ty,A*tz+B,-tz])}
 function g3Render(id,w,h){const gl=G3.gl,L=G3.loc,c=G3.c,mesh=g3Mesh(id),pw=Math.round(w*2),ph=Math.round(h*2);if(c.width!==pw||c.height!==ph){c.width=pw;c.height=ph}
- const asp=w/h,fov=.5,half=Math.tan(fov/2),dist=Math.max(.69/(half*asp),(mesh.bike?.46:.3)/half),el=.23,ty=mesh.bike?.23:.1,eye=[0,ty+Math.sin(el)*dist,Math.cos(el)*dist],V=viewProj(eye,[0,ty,0],asp,fov);
+ const asp=w/h,fov=.5,half=Math.tan(fov/2),dist=Math.max(.69/(half*asp),(mesh.bike?.46:.3)/half)*(car(id).orv===2?1.34:car(id).orv?1.18:1),el=.23,ty=(mesh.bike?.23:.1)+(car(id).orv===2?.07:car(id).orv?.04:0),eye=[0,ty+Math.sin(el)*dist,Math.cos(el)*dist],V=viewProj(eye,[0,ty,0],asp,fov);
  gl.disable(gl.SCISSOR_TEST);gl.uniform1f(L.roll,0);gl.viewport(0,0,pw,ph);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
  gl.bindBuffer(gl.ARRAY_BUFFER,mesh.buf);[['p',3,0],['n',3,12],['c',3,24],['m',1,36]].forEach(([k,n,o])=>{gl.enableVertexAttribArray(L[k]);gl.vertexAttribPointer(L[k],n,gl.FLOAT,false,40,o)});
  gl.uniformMatrix4fv(L.V,false,V);gl.uniform1f(L.a,G3.yaw);gl.uniform3fv(L.eye,eye);
@@ -1450,7 +1452,7 @@ function drawPreview(t){const cvs=$('preview');if(!cvs)return;if(!g3Init())retur
  const dt=clamp(t-G3.lastT,0,.05);G3.lastT=t;if(G3.drag===null){G3.vel=lerp(G3.vel,.45,1-Math.exp(-dt*1.2));G3.yaw+=G3.vel*dt}
  if(g3Id!==sel.car){g3Prev=g3Id;g3Id=sel.car;g3At=t}const k=clamp((t-g3At)/.55,0,1),e=1-(1-k)**3;
  /* turntable, projected with the same camera as the car */
- const asp=w/h,half=Math.tan(.25),bike=car(sel.car).bike,dist=Math.max(.69/(half*asp),(bike?.46:.3)/half),ty=bike?.23:.1,eye=[0,ty+Math.sin(.23)*dist,Math.cos(.23)*dist],V=viewProj(eye,[0,ty,0],asp,.5);
+ const asp=w/h,half=Math.tan(.25),bike=car(sel.car).bike,oz=car(sel.car).orv,dist=Math.max(.69/(half*asp),(bike?.46:.3)/half)*(oz===2?1.34:oz?1.18:1),ty=(bike?.23:.1)+(oz===2?.07:oz?.04:0),eye=[0,ty+Math.sin(.23)*dist,Math.cos(.23)*dist],V=viewProj(eye,[0,ty,0],asp,.5);
  const P=(x,z)=>{const W4=V[3]*x+V[11]*z+V[15];return[(1+(V[0]*x+V[8]*z+V[12])/W4)*w/2,(1-(V[1]*x+V[9]*z+V[13])/W4)*h/2]};
  const ring=r=>{g.beginPath();for(let i=0;i<=64;i++){const a=i/64*TAU,q=P(Math.cos(a)*r,Math.sin(a)*r);i?g.lineTo(...q):g.moveTo(...q)}g.closePath()};
  ring(.66);g.fillStyle='rgba(70,86,125,.28)';g.fill();g.strokeStyle='rgba(34,211,238,.6)';g.lineWidth=1.6;g.stroke();ring(.59);g.strokeStyle='rgba(255,61,46,.45)';g.stroke();
